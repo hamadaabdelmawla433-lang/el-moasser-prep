@@ -3,7 +3,7 @@
 موقع واحد فيه صفحة لكل كتاب، وكل الملفات في نفس الفولدر (مفيش فولدرات).
 
 - `index.html` — صفحة البداية: بتختار منها الصف والكتاب.
-- صفحات الكتب: `m1-final.html` · `m1-units.html` · `m1-exercises.html` · `m2-units.html` · `m2-exercises.html` · `m3-final.html` · `m3-exercises.html`
+- صفحات الكتب: `m1-final.html` · `m1-units.html` · `m1-exercises.html` · `m2-final.html` · `m2-exercises.html` · `m3-final.html` · `m3-exercises.html`
 - `data-m1-final.js` … `data-m3-exercises.js` — أسئلة كل كتاب (كل صفحة بتحمّل ملفها).
 - `app.js` · `styles.css` · `kids.css` · `theme.css` — الكود والتصميم المشترك.
 
