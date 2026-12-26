@@ -170,7 +170,7 @@ body{
   box-shadow:var(--shadow-sm);padding:18px;margin-bottom:14px;
 }
 .qtag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--brand-d);background:var(--brand-soft);border:1px solid #d6e4fd;border-radius:999px;padding:3px 10px;margin-bottom:10px}
-.qtext{font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.65}
+.qtext{font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.65;white-space:pre-line}
 .qtext.en{font-size:17px;line-height:1.6}
 .blank{display:inline-block;min-width:72px;height:.95em;border-bottom:2.5px solid #b3c6e2;border-radius:3px;margin:0 4px;vertical-align:-.08em;background:linear-gradient(180deg,rgba(31,111,235,.05),rgba(31,111,235,.09))}
 .cue{
@@ -326,3 +326,6 @@ details.ctx .ctx-body{margin-top:8px;font-size:14px;color:var(--ink2);line-heigh
 
 .review .ra{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
 .review .ra b{font-weight:800;unicode-bidi:isolate}
+
+/* رسالة «اكتب إجابتك الأول» */
+.amsg{margin-top:10px;font-size:13.5px;font-weight:700;color:#b45309;background:#fff6e9;border:2px solid #ffcf8f;border-radius:12px;padding:9px 12px}

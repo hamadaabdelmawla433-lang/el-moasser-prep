@@ -104,8 +104,10 @@
   });
   var SEC_NOS = Object.keys(SECTIONS).map(Number).sort(function (a, b) { return a - b; });
 
+  var WRITE_TYPES = { paragraph: 1, writing: 1 };
   function itemType(it) {
-    if (it.questionType === 'paragraph') return 'write';
+    var t = String(it.questionType || '').toLowerCase();
+    if (WRITE_TYPES[t]) return 'write';
     if (it.options && it.options.length) return 'mcq';
     return 'text';
   }
@@ -386,6 +388,7 @@
       html += '<textarea id="ans" placeholder="Write your paragraph here..."></textarea>';
       html += '<div class="row"><span class="wc" id="wc">0 كلمة</span>';
       html += '<button class="btn btn-brand" id="checkBtn" type="button">شوف النموذج</button></div>';
+      html += '<div class="amsg" id="ansMsg" hidden>اكتب إجابتك الأول</div>';
       html += '</div>';
     } else {
       html += '<div class="qcard answerbox" style="margin-top:0">';
@@ -393,6 +396,7 @@
       html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">';
       html += '<div class="row"><button class="btn btn-brand" id="checkBtn" type="button">تحقّق من الإجابة</button>';
       html += '<span class="wc">مش لازم تكتب النقطة في الآخر</span></div>';
+      html += '<div class="amsg" id="ansMsg" hidden>اكتب إجابتك الأول</div>';
       html += '</div>';
     }
 
@@ -439,12 +443,18 @@
       });
       btn.addEventListener('click', function () { answerText(it, input.value); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerText(it, input.value); } });
+      input.addEventListener('input', function () {
+        var msg = document.getElementById('ansMsg');
+        if (msg) msg.hidden = true;
+      });
       input.focus();
     } else {
       var wbtn = document.getElementById('checkBtn');
       var ta = document.getElementById('ans');
       var wc = document.getElementById('wc');
       ta.addEventListener('input', function () {
+        var msg = document.getElementById('ansMsg');
+        if (msg) msg.hidden = true;
         var w = ta.value.trim().split(/\s+/).filter(Boolean).length;
         wc.textContent = w + ' كلمة';
       });
@@ -483,6 +493,8 @@
     if (st.answers[st.i]) return;
     var typed = String(value || '').trim();
     if (!typed) {
+      var msg = document.getElementById('ansMsg');
+      if (msg) msg.hidden = false;
       document.getElementById('ans').focus();
       return;
     }
@@ -502,7 +514,13 @@
 
   function answerWrite(it, value) {
     var typed = String(value || '').trim();
-    var w = typed ? typed.split(/\s+/).filter(Boolean).length : 0;
+    if (!typed) {
+      var msg = document.getElementById('ansMsg');
+      if (msg) msg.hidden = false;
+      document.getElementById('ans').focus();
+      return;
+    }
+    var w = typed.split(/\s+/).filter(Boolean).length;
     st.picks[st.i] = typed;
     st.answers[st.i] = 'seen';
     var ta = document.getElementById('ans');
@@ -515,7 +533,8 @@
   function showFeedback(it, kind, head, typed) {
     var slot = document.getElementById('fbSlot');
     if (!slot) return;
-    var h = '<div class="fb fb-' + kind + '" id="fb">';
+    var cls = kind === 'reveal' ? 'info' : kind;
+    var h = '<div class="fb fb-' + cls + '" id="fb">';
     h += '<div class="fb-head">' + (kind === 'ok' ? icon('check') : kind === 'bad' ? icon('cross') : icon('pen')) + esc(head) + '</div>';
 
     if (kind !== 'info') {
@@ -608,7 +627,7 @@
       html += '<div class="panel result">';
       html += '<div class="bigic">' + icon('pen') + '</div>';
       html += '<h2>خلصت ' + esc(secLabel(st.sec)) + '</h2>';
-      html += '<p>' + n + ' موضوع — قارنت كتابتك بالنموذج في كل واحد.</p>';
+      html += '<p>' + n + pl(n) + ' — قارنت إجابتك بالنموذج في كل واحد.</p>';
       if (videoOf(st.sec)) html += '<div class="vtop" style="justify-content:center"><a class="vbtn" href="' + videoUrl(st.sec) + '" target="_blank" rel="noopener">' + ytIcon() + ' شوف شرح الامتحان على يوتيوب</a></div>';
       html += '<div class="result-actions">';
       html += '<button class="btn btn-brand" type="button" id="againBtn">أعد من الأول</button>';
@@ -629,7 +648,7 @@
     html += '<h2>' + esc(msg) + '</h2>';
     html += '<p>' + esc(secLabel(st.sec)) + ' · ' + n + pl(n) + '</p>';
     if (st.items.some(function (it) { return itemType(it) === 'write'; })) {
-      html += '<p class="note-unscored">سؤال البراجراف بيتقارن بالنموذج ومش داخل في الدرجة.</p>';
+      html += '<p class="note-unscored">أسئلة الكتابة بتتقارن بالنموذج ومش داخلة في الدرجة.</p>';
     }
     if (videoOf(st.sec)) html += '<div class="vtop" style="justify-content:center"><a class="vbtn" href="' + videoUrl(st.sec) + '" target="_blank" rel="noopener">' + ytIcon() + ' شوف شرح الامتحان على يوتيوب</a></div>';
 
