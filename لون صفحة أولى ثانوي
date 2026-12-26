@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="kids.css">
 <link rel="stylesheet" href="theme.css">
 </head>
-<body class="g1s">
+<body class="g2">
 <header class="topbar" id="topbar" hidden>
   <button class="iconbtn" id="backBtn" type="button" aria-label="رجوع">&#8592;</button>
   <div class="topbar-title" id="topbarTitle"></div>
