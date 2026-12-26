@@ -176,6 +176,7 @@
   /* أشكال إجابة بديلة مقبولة لنفس السؤال (مش تساهل زيادة) */
   function extraForms(it) {
     var out = [];
+    if (it.accept && it.accept.length) out = out.concat(it.accept);
     var t = String(it.questionType || '').toLowerCase();
     var q = String(it.question || '');
     var a = String(it.answer || '');
@@ -238,7 +239,7 @@
   });
   var SEC_NOS = Object.keys(SECTIONS).map(Number).sort(function (a, b) { return a - b; });
 
-  var WRITE_TYPES = { paragraph: 1, writing: 1 };
+  var WRITE_TYPES = { paragraph: 1, writing: 1, write: 1, translation: 1, novel: 1, novel_qa: 1, essay: 1, open: 1 };
   function itemType(it) {
     var t = String(it.questionType || '').toLowerCase();
     if (WRITE_TYPES[t]) return 'write';
