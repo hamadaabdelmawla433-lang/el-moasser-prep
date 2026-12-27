@@ -630,9 +630,9 @@
       html += '<div class="qcard answerbox" style="margin-top:0">';
       if (pairOf(it)) {
         html += '<label for="ans">الإجابة الأولى (حرف أو كلمة)</label>';
-        html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="b أو fame">';
+        html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الحرف أو الكلمة">';
         html += '<label for="ans2" style="margin-top:10px">الإجابة التانية</label>';
-        html += '<input id="ans2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="c أو name">';
+        html += '<input id="ans2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الحرف أو الكلمة">';
       } else {
         html += '<label for="ans">اكتب إجابتك (إنجليزي)</label>';
         html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">';
