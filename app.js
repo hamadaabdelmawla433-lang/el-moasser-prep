@@ -427,7 +427,7 @@
 
   function renderHome() {
     setBar('');
-    var total = BOOK.counts.total;
+    var total = (BOOK.counts && BOOK.counts.total) || ITEMS.length;
     var html = '';
     html += '<section class="hero">';
     html += '<div class="kicker">' + esc(CFG.kicker || 'English') + '</div>';
