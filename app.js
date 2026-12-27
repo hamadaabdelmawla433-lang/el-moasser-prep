@@ -252,8 +252,18 @@
       }
     });
     if (hits === 2) return 'correct';
-    if (hits === 1) return 'incomplete';
     return 'wrong';
+  }
+  function validOption(it, tok) {
+    if (!tok) return false;
+    var opts = it.options || [];
+    if (!opts.length) return true;
+    for (var i = 0; i < opts.length; i++) {
+      var o = opts[i] || {};
+      if (tok.l && String(o.letter || '').toLowerCase() === tok.l) return true;
+      if (tok.w && loose(tok.w) === loose(String(o.text || ''))) return true;
+    }
+    return false;
   }
   function answerPair(it) {
     if (st.answers[st.i]) return;
@@ -263,6 +273,11 @@
       var msg = document.getElementById('ansMsg');
       if (msg) { msg.textContent = 'ناقصك إجابة تانية'; msg.hidden = false; }
       (String(v1).trim() ? i2 : i1).focus();
+      return;
+    }
+    if (!validOption(it, pairToken(v1)) || !validOption(it, pairToken(v2))) {
+      var m2 = document.getElementById('ansMsg');
+      if (m2) { m2.textContent = 'واحدة من الإجابتين مش من الخمسة'; m2.hidden = false; }
       return;
     }
     var res = gradePair(it, v1, v2);
