@@ -3,7 +3,7 @@
   var B = window.BOOK;
   if (!B || !B.items) return;
   var FIX = {
-    /* تالتة إعدادي — امتحان ٢ سؤال ٢.٣: الضمير They — أول They في النص */
+    /* تالتة إعدادي — امتحان ٢ سؤال ٢.٣: الضمير They */
     'fr-s02-q08': {
       question: "What does the underlined pronoun 'They' refer to?",
       answer: 'It refers to Basim and his friend, Ahmed.',
@@ -23,7 +23,11 @@
     'fr-s24-q19': { needsReview: false, reviewWhy: '' },
     'fr-s26-q21': { needsReview: false, reviewWhy: '' },
     'fr-s27-q19': { needsReview: false, reviewWhy: '' },
-    'fr-s35-q21': { needsReview: false, reviewWhy: '' }
+    'fr-s35-q21': { needsReview: false, reviewWhy: '' },
+    /* أولى إعدادي — Sample Test 8 س 2.1: الكتاب مطبوع فيه a و c الاتنين support */
+    'prep1-units-0258': {
+      printNote: 'الاختيارين a و c مطبوعين «support» بالغلط؛ الصح b increase'
+    }
   };
   var applied = 0;
   B.items.forEach(function (it) {
