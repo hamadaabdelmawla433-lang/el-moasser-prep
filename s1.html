@@ -27,11 +27,56 @@
   </a>
 </header>
 
+
+<style>
+  #s1notes{max-width:820px;margin:14px auto 0;padding:0 14px}
+  #s1notes details{background:#fff;border:1px solid #e6e2f7;border-radius:18px;padding:12px 16px;box-shadow:0 6px 18px rgba(90,70,160,.06)}
+  #s1notes summary{cursor:pointer;font-weight:800;color:#4a3b8f;font-size:16px;list-style:none}
+  #s1notes summary::-webkit-details-marker{display:none}
+  #s1notes summary:before{content:"⚠ ";}
+  #s1notes h4{margin:14px 0 6px;font-size:14.5px;color:#6a4fb3}
+  #s1notes ul{margin:0;padding-inline-start:18px}
+  #s1notes li{margin:6px 0;font-size:14px;line-height:1.7;color:#3d3a4a}
+  #s1notes .en{font-family:"Segoe UI",system-ui,sans-serif;direction:ltr;unicode-bidi:isolate;display:inline-block}
+  #s1notes .lead{font-size:14px;color:#3d3a4a;line-height:1.8;margin:6px 0 0}
+</style>
+<aside id="s1notes" class="wrap">
+  <details>
+    <summary>ملاحظات مهمة قبل الحل</summary>
+    <p class="lead">المذكرة مفيهاش مفتاح إجابة مطبوع، فكل الإجابات هنا محلولة ومطابقة لقواعد الوحدات ومفرداتها. وفي تنبيهات لأخطاء مطبوعة في المذكرة نفسها، وأسئلة محتاجة تأكيد المدرس.</p>
+
+    <h4>١) أخطاء مطبوعة في المذكرة (اتصلحت في الحل)</h4>
+    <ul>
+      <li>اختبار ٥ — س١ رقم ٢ (ص ٤٧): الجملة ناقصة كلمتين، والصواب <span class="en">to do the right thing even if you are afraid</span>.</li>
+      <li>اختبار ٥ — س٢ رقم ٨ (ص ٤٧): الاختيارات مفيهاش <span class="en">is</span>، وأقرب اختيار سليم <span class="en">was</span>.</li>
+      <li>اختبار ٦ — س٢ رقم ١٠ (ص ٥٦): الصياغة الأصح <span class="en">rejected by all people</span>، والإجابة <span class="en">No article</span>.</li>
+      <li>اختبار ٣ — القطعة (ص ٢٩): المفروض <span class="en">ride in carriages</span>، والجملة مش مؤثرة على أي إجابة.</li>
+      <li>اختبار ٤ — س٢ رقم ١١ (ص ٣٧): اختيار <span class="en">sign</span> مش دقيق، والإجابة <span class="en">end</span>.</li>
+    </ul>
+
+    <h4>٢) أسئلة محتاجة تأكيد المدرس</h4>
+    <ul>
+      <li>اختبار ٥ — س٢ رقم ١١: <span class="en">chat</span> و <span class="en">talk</span> الاتنين صح؛ اخترنا <span class="en">chat</span> لأنها مفردات الوحدة الخامسة.</li>
+      <li>اختبار ٥ — س٢ رقم ٨: شوف الملاحظة المطبعية اللي فوق.</li>
+      <li>اختبار ٤ — س٣ رقم ٧: الإجابة <span class="en">d</span> استنتاج من آخر القطعة، راجعها مع المدرس.</li>
+    </ul>
+
+    <h4>٣) الرواية والكتابة</h4>
+    <ul>
+      <li>الرواية: ٦ اختبارات × ٣ أسئلة — إجابات نموذجية من أحداث <span class="en">The Old Man and the Sea</span>.</li>
+      <li>الكتابة: موديلات حوالي ١٥٠ كلمة؛ الأفكار قابلة للتغيير والمهم التركيب والروابط.</li>
+    </ul>
+  </details>
+</aside>
+
 <main id="app" class="wrap" aria-live="polite"></main>
 
 <footer class="foot"><div id="footText"></div></footer>
 
 <script src="data-s1.js"></script>
-<script src="app.js?v=20261227a"></script>
+<script src="app.js?v=20261227b"></script>
+<script>
+(function(){var n=document.getElementById('s1notes');if(!n)return;function u(){n.hidden=location.hash.indexOf('/m/')>-1;}window.addEventListener('hashchange',u);u();})();
+</script>
 </body>
 </html>
