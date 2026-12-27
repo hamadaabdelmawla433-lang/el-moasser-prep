@@ -608,6 +608,9 @@
       html += '<div class="qtext en" dir="ltr">' + blanks(esc(it.question)) + '</div>';
     }
 
+    if (it.printNote) {
+      html += '<div class="qflag printnote">ملاحظة مطبعية في الكتاب: ' + esc(it.printNote) + '</div>';
+    }
     if (it.needsReview) {
       html += '<div class="qflag">' + (it.reviewWhy === 'note'
         ? 'محتاج مراجعة المدرس — الإجابة مبنية على قراءة غير مؤكدة في الكتاب'
