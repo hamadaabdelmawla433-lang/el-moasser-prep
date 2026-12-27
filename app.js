@@ -209,13 +209,29 @@
       var w = m[2].trim().replace(/[\s.]+$/, '');
       if (w) out.push({ l: m[1].toLowerCase(), w: w });
     }
+    if (out.length === 2) return out;
+    /* شكل تاني: كلمتين بس من غير حروف — نستخرج الحرف من صندوق الكلمات */
+    var words = a.split(/\s*\+\s*|\s*,\s*|\s+and\s+/i).map(function (x) { return x.trim().replace(/[\s.]+$/, ''); }).filter(Boolean);
+    if (words.length !== 2) return null;
+    var box = it.wordBox;
+    if (typeof box === 'string') box = box.split(/\s*[-\u2013\u2014\/]\s*|\s*,\s*/);
+    box = box || [];
+    function letterFor(word) {
+      for (var i = 0; i < box.length; i++) {
+        var mm = /^([a-e])\s*[\.\)]\s*(.+)$/i.exec(String(box[i]).trim());
+        if (mm && loose(mm[2]) === loose(word)) return mm[1].toLowerCase();
+      }
+      return '';
+    }
+    out = words.map(function (w) { return { l: letterFor(w), w: w }; });
     return out.length === 2 ? out : null;
   }
   function pairToken(v) {
     var t = String(v || '').trim();
     if (!t) return null;
-    var m = /^([a-e])\s*[\.\)]?\s*(.*)$/i.exec(t);
-    if (m) return { l: m[1].toLowerCase(), w: (m[2] || '').trim() };
+    var m = /^([a-e])\s*[\.\)]\s*(.+)$/i.exec(t);
+    if (m) return { l: m[1].toLowerCase(), w: m[2].trim() };
+    if (/^[a-e]$/i.test(t)) return { l: t.toLowerCase(), w: '' };
     return { l: '', w: t };
   }
   function pairMatch(tok, ans) {
@@ -649,6 +665,45 @@
     return out;
   }
 
+  /* صندوق الكلمات: ضغطة تحط الكلمة في أول خانة فاضية، وضغطة تانية تفضيها */
+  function wireWordBox(it, fields) {
+    var box = document.getElementById('wbox');
+    if (!box || !fields.length) return;
+    var chips = Array.prototype.slice.call(box.querySelectorAll('.wchip'));
+    function val(el) { return String(el.value || '').trim(); }
+    function normW(x) { return loose(String(x || '').replace(/^[a-e]\s*[\.\)]\s*/i, '')); }
+    function refresh() {
+      chips.forEach(function (c) {
+        var w = normW(c.dataset.w || c.textContent);
+        var used = fields.some(function (f) { return val(f) && normW(val(f)) === w; });
+        c.classList.toggle('taken', used);
+        c.setAttribute('aria-pressed', used ? 'true' : 'false');
+      });
+    }
+    chips.forEach(function (c) {
+      c.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (fields.some(function (f) { return f.readOnly; })) return;
+        var word = String(c.dataset.w || c.textContent).trim();
+        var w = normW(word);
+        var holder = null;
+        fields.forEach(function (f) { if (!holder && val(f) && normW(val(f)) === w) holder = f; });
+        if (holder) { holder.value = ''; refresh(); holder.focus(); return; }
+        var empty = fields.filter(function (f) { return !val(f); })[0];
+        if (!empty) { empty = fields[fields.length - 1]; }
+        empty.value = word;
+        refresh();
+        var msg = document.getElementById('ansMsg'); if (msg) msg.hidden = true;
+        empty.focus();
+      });
+    });
+    fields.forEach(function (f) {
+      f.addEventListener('input', refresh);
+      f.addEventListener('blur', refresh);
+    });
+    refresh();
+  }
+
   function wireQuestion(it, type) {
     if (type === 'mcq') {
       var opts = document.getElementById('opts');
@@ -661,13 +716,6 @@
       var btn = document.getElementById('checkBtn');
       var input = document.getElementById('ans');
       var wbox = document.getElementById('wbox');
-      if (wbox) wbox.addEventListener('click', function (e) {
-        var chip = e.target.closest('.wchip');
-        if (!chip || input.disabled) return;
-        e.preventDefault();
-        input.value = chip.dataset.w || chip.textContent.trim();
-        input.focus();
-      });
       var input2 = document.getElementById('ans2');
       if (input2) {
         btn.addEventListener('click', function () { answerPair(it); });
@@ -675,14 +723,7 @@
           el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerPair(it); } });
           el.addEventListener('input', function () { var msg = document.getElementById('ansMsg'); if (msg) msg.hidden = true; });
         });
-        if (wbox) wbox.addEventListener('click', function (e) {
-          var chip = e.target.closest('.wchip');
-          if (!chip) return;
-          e.preventDefault();
-          var target = (!input.value.trim() || document.activeElement === input) ? input : input2;
-          target.value = chip.dataset.w || chip.textContent.trim();
-          target.focus();
-        });
+        wireWordBox(it, [input, input2]);
       } else {
       btn.addEventListener('click', function () { answerText(it, input.value); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerText(it, input.value); } });
@@ -691,6 +732,7 @@
         if (msg) msg.hidden = true;
       });
       input.focus();
+      if (wbox) wireWordBox(it, [input]);
       }
     } else {
       var wbtn = document.getElementById('checkBtn');
