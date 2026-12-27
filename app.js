@@ -200,6 +200,75 @@
     }
     return out;
   }
+  /* سؤال «اختار إجابتين»: نستخرج الإجابتين من نص الإجابة (b. fame + c. name) */
+  function pairOf(it) {
+    if (String(it.questionType || '').toLowerCase() !== 'two_of_five') return null;
+    var a = String(it.answer || '');
+    var out = [], m, re = /([a-e])\s*[\.\)]\s*([^+]+?)(?=\s*\+|$)/gi;
+    while ((m = re.exec(a))) {
+      var w = m[2].trim().replace(/[\s.]+$/, '');
+      if (w) out.push({ l: m[1].toLowerCase(), w: w });
+    }
+    return out.length === 2 ? out : null;
+  }
+  function pairToken(v) {
+    var t = String(v || '').trim();
+    if (!t) return null;
+    var m = /^([a-e])\s*[\.\)]?\s*(.*)$/i.exec(t);
+    if (m) return { l: m[1].toLowerCase(), w: (m[2] || '').trim() };
+    return { l: '', w: t };
+  }
+  function pairMatch(tok, ans) {
+    if (!tok) return false;
+    if (tok.l && tok.l === ans.l) return true;
+    if (tok.w && loose(tok.w) === loose(ans.w)) return true;
+    return false;
+  }
+  function gradePair(it, v1, v2) {
+    var p = pairOf(it);
+    if (!p) return 'wrong';
+    var t1 = pairToken(v1), t2 = pairToken(v2);
+    if (!t1 || !t2) return 'incomplete';
+    var used = [false, false], hits = 0;
+    [t1, t2].forEach(function (tok) {
+      for (var i = 0; i < 2; i++) {
+        if (!used[i] && pairMatch(tok, p[i])) { used[i] = true; hits++; break; }
+      }
+    });
+    if (hits === 2) return 'correct';
+    if (hits === 1) return 'incomplete';
+    return 'wrong';
+  }
+  function answerPair(it) {
+    if (st.answers[st.i]) return;
+    var i1 = document.getElementById('ans'), i2 = document.getElementById('ans2');
+    var v1 = i1 ? i1.value : '', v2 = i2 ? i2.value : '';
+    if (!String(v1).trim() || !String(v2).trim()) {
+      var msg = document.getElementById('ansMsg');
+      if (msg) { msg.textContent = 'ناقصك إجابة تانية'; msg.hidden = false; }
+      (String(v1).trim() ? i2 : i1).focus();
+      return;
+    }
+    var res = gradePair(it, v1, v2);
+    if (res === 'incomplete') {
+      var m2 = document.getElementById('ansMsg');
+      if (m2) { m2.textContent = 'ناقصك إجابة تانية — واحدة من الإجابتين مش من الخمسة'; m2.hidden = false; }
+      return;
+    }
+    var ok = res === 'correct';
+    st.picks[st.i] = [String(v1).trim(), String(v2).trim()];
+    st.answers[st.i] = ok ? 'correct' : 'wrong';
+    [i1, i2].forEach(function (el) {
+      if (!el) return;
+      el.readOnly = true;
+      el.style.background = ok ? 'var(--ok-soft)' : 'var(--bad-soft)';
+      el.style.borderColor = ok ? '#9bdcc0' : '#f3b9bc';
+    });
+    document.getElementById('checkBtn').disabled = true;
+    showFeedback(it, ok ? 'ok' : 'bad', ok ? 'صح! إجابتك مطابقة للنموذج' : 'إجابتك مش مطابقة للنموذج — شوف الإجابة الصح تحت', v1 + ' + ' + v2);
+    showNext();
+  }
+
   function answerMatches(it, typed) {
     if (isCorrectTyped(typed, it.answer || it.answerText)) return true;
     var alts = extraForms(it);
@@ -543,8 +612,15 @@
       html += '</div>';
     } else {
       html += '<div class="qcard answerbox" style="margin-top:0">';
-      html += '<label for="ans">اكتب إجابتك (إنجليزي)</label>';
-      html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">';
+      if (pairOf(it)) {
+        html += '<label for="ans">الإجابة الأولى (حرف أو كلمة)</label>';
+        html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="b أو fame">';
+        html += '<label for="ans2" style="margin-top:10px">الإجابة التانية</label>';
+        html += '<input id="ans2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="c أو name">';
+      } else {
+        html += '<label for="ans">اكتب إجابتك (إنجليزي)</label>';
+        html += '<input id="ans" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer...">';
+      }
       html += '<div class="row"><button class="btn btn-brand" id="checkBtn" type="button">تحقّق من الإجابة</button>';
       html += '<span class="wc">مش لازم تكتب النقطة في الآخر</span></div>';
       html += '<div class="amsg" id="ansMsg" hidden>اكتب إجابتك الأول</div>';
@@ -592,6 +668,22 @@
         input.value = chip.dataset.w || chip.textContent.trim();
         input.focus();
       });
+      var input2 = document.getElementById('ans2');
+      if (input2) {
+        btn.addEventListener('click', function () { answerPair(it); });
+        [input, input2].forEach(function (el) {
+          el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerPair(it); } });
+          el.addEventListener('input', function () { var msg = document.getElementById('ansMsg'); if (msg) msg.hidden = true; });
+        });
+        if (wbox) wbox.addEventListener('click', function (e) {
+          var chip = e.target.closest('.wchip');
+          if (!chip) return;
+          e.preventDefault();
+          var target = (!input.value.trim() || document.activeElement === input) ? input : input2;
+          target.value = chip.dataset.w || chip.textContent.trim();
+          target.focus();
+        });
+      } else {
       btn.addEventListener('click', function () { answerText(it, input.value); });
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); answerText(it, input.value); } });
       input.addEventListener('input', function () {
@@ -599,6 +691,7 @@
         if (msg) msg.hidden = true;
       });
       input.focus();
+      }
     } else {
       var wbtn = document.getElementById('checkBtn');
       var ta = document.getElementById('ans');
@@ -752,6 +845,17 @@
       showFeedback(it, status === 'correct' ? 'ok' : 'bad', status === 'correct' ? 'صح! إجابة مظبوطة' : 'غلط — شوف الإجابة الصح تحت');
     } else if (type === 'text') {
       var inp = document.getElementById('ans');
+      var inp2 = document.getElementById('ans2');
+      if (inp2) {
+        var arr = Array.isArray(pick) ? pick : [];
+        inp.value = arr[0] || '';
+        inp2.value = arr[1] || '';
+        inp.readOnly = true; inp2.readOnly = true;
+        document.getElementById('checkBtn').disabled = true;
+        showFeedback(it, status === 'correct' ? 'ok' : 'bad', status === 'correct' ? 'صح! إجابتك مطابقة للنموذج' : 'إجابتك مش مطابقة للنموذج', inp.value + ' + ' + inp2.value);
+        showNext();
+        return;
+      }
       inp.value = pick || '';
       inp.readOnly = true;
       document.getElementById('checkBtn').disabled = true;
